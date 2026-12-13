@@ -17,6 +17,14 @@ SSH_ROOT_LOGIN = Rule(
   remediation="Disable root login via SSH."
 )
 
+FIREWALL_ENABLED = Rule(
+  id= "FW-001",
+  severity="HIGH",
+  field="firewall_enabled",
+  passes=lambda value: value is True,
+  remediation="Enable the firewall."
+)
+
 def evaluate(rule: Rule, config: dict) -> str:
   value = config.get(rule.field)
   if value is None:
