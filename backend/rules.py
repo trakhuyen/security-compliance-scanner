@@ -17,3 +17,8 @@ SSH_ROOT_LOGIN = Rule(
   remediation="Disable root login via SSH."
 )
 
+def evaluate(rule: Rule, config: dict) -> str:
+  value = config.get(rule.field)
+  if value is None:
+    return "UNKNOWN" 
+  return "PASS" if rule.passes(value) else "FAIL"
