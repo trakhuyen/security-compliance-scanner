@@ -1,0 +1,19 @@
+from dataclasses import dataclass
+from typing import Any, Callable
+
+@dataclass(frozen=True)
+class Rule:
+  id: str
+  severity: str
+  field: str
+  passes: Callable[[Any], bool]
+  remediation: str
+
+SSH_ROOT_LOGIN = Rule(
+  id="SSH-001",
+  severity="HIGH",
+  field="ssh_root_login",
+  passes=lambda value: value is False,
+  remediation="Disable root login via SSH."
+)
+
