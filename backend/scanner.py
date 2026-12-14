@@ -26,7 +26,8 @@ def scan(config: dict) -> dict:
         "remediation": rule.remediation
       })
   return {
-    "score": round(passed / evaluated * 100) if evaluated > 0 else "NONE",
+    "score": round(passed / evaluated * 100) if evaluated > 0 else None,
+    "coverage": f"{len(RULES)- len(unknowns)}/{len(RULES)}",
     "findings": findings,
     "unknowns": unknowns
   }
