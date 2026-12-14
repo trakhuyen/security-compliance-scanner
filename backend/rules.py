@@ -25,10 +25,34 @@ FIREWALL_ENABLED = Rule(
   remediation="Enable the firewall."
 )
 
+PASSWORD_MIN_LENGTH = Rule(
+  id="PWD-001",
+  severity="MEDIUM",
+  field="password_min_length",
+  passes=lambda value: value >= 14,
+  remediation="Set the minimum password length to at least 14 characters."
+)
+
+AUDIT_LOGGING_ENABLED = Rule(
+  id="  LOG-001",
+  severity="MEDIUM",
+  field="audit_logging_enabled",
+  passes=lambda value: value is True,
+  remediation="Enable audit logging."
+)
+
+NTP_ENABLED = Rule(
+  id="NTP-001",
+  severity="LOW",
+  field="ntp_enabled",
+  passes=lambda value: value is True,
+  remediation="Enable NTP."
+)
+
 def evaluate(rule: Rule, config: dict) -> str:
   value = config.get(rule.field)
   if value is None:
     return "UNKNOWN" 
   return "PASS" if rule.passes(value) else "FAIL"
 
-RULES = [SSH_ROOT_LOGIN, FIREWALL_ENABLED]
+RULES = [SSH_ROOT_LOGIN, FIREWALL_ENABLED, PASSWORD_MIN_LENGTH, AUDIT_LOGGING_ENABLED, NTP_ENABLED]
