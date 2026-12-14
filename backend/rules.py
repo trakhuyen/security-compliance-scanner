@@ -30,3 +30,5 @@ def evaluate(rule: Rule, config: dict) -> str:
   if value is None:
     return "UNKNOWN" 
   return "PASS" if rule.passes(value) else "FAIL"
+
+RULES = [SSH_ROOT_LOGIN, FIREWALL_ENABLED]
