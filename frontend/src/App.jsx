@@ -1,28 +1,85 @@
 import React, { useEffect, useState } from "react";
-import { getScans } from "./api";
+import { getScans, createScan } from "./api";
 
 function App() {
   const [scans, setScans] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [config, setConfig] = useState(JSON.stringify(
+    {
+    "ssh_root_login": false,
+    "password_min_length": 15,
+    "firewall_enabled": true,
+    "audit_logging_enabled": true,
+    "ntp_enabled": true
+    },
+    null,
+    2
+  ));
+
+  const loadScans = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const updatedScans = await getScans();
+      setScans(updatedScans);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    getScans()
-      .then((data) => {
-        console.log("Scans:", data);
-        setScans(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching scans:", error);
-      });
+    loadScans();
   }, []);
 
+  const handleCreateScan = async () => {
+
+    try {
+      setLoading(true);
+      setError("");
+      const configObject = JSON.parse(config);
+      await createScan(configObject);
+      await loadScans();
+    } catch (err) {
+      setError(
+        err instanceof SyntaxError
+        ? `Invalid JSON: ${err.message}`
+        : err.message
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div>
+    <>
+      <textarea
+        value={config}
+        onChange={(e) => setConfig(e.target.value)}
+        rows={10}
+        cols={50}
+      />
+      <br />
+      <button
+        type="button"
+        onClick={handleCreateScan}
+        disabled={loading}
+      >
+        {loading ? "Creating Scan..." : "Create Scan"}
+      </button>
+      {loading && <p>Loading...</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      <h2>Scans History</h2>
       <ul>
         {scans.map((scan) => (
-          <li key={scan.id}>{scan.id} | {scan.created_at}</li>
+          <li key={scan.id}>
+            ID: {scan.id}, Created At: {scan.created_at}
+          </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
