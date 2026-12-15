@@ -68,6 +68,7 @@ def get_scan(scan_id: int, db: Session = Depends(get_db)):
     "score": record.score,
     "rules_evaluated": record.rules_evaluated,
     "rules_total": record.rules_total,
+    "unknowns": record.unknowns,
     "findings": record.findings,
     "created_at": record.created_at
   }
