@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from models import HostConfig
 from scanner import scan
@@ -31,3 +31,33 @@ def scan_endpoint_post(config: HostConfig, db: Session = Depends(get_db)):
   db.refresh(scan_record)
   result["scan_id"] = scan_record.id
   return result
+
+@app.get("/scans")
+def get_scans(db: Session = Depends(get_db)):
+  scans = (
+    db.query(Scan)
+    .order_by(Scan.id.desc())
+    .all()
+  )
+  return [{
+    "id": record.id,
+    "score": record.score,
+    "rules_evaluated": record.rules_evaluated,
+    "rules_total": record.rules_total,
+    "created_at": record.created_at
+  } for record in scans]
+
+@app.get("/scan/{scan_id}")
+def get_scan(scan_id: int, db: Session = Depends(get_db)):
+  record = db.query(Scan).filter(Scan.id == scan_id).first()
+  if not record:
+    raise HTTPException(status_code=404, detail="Scan not found")
+  
+  return {
+    "id": record.id,
+    "score": record.score,
+    "rules_evaluated": record.rules_evaluated,
+    "rules_total": record.rules_total,
+    "findings": record.findings,
+    "created_at": record.created_at
+  }
