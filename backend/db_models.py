@@ -14,4 +14,4 @@ class Scan(Base):
   rules_total: Mapped[int] = mapped_column(Integer)
   unknowns: Mapped[list] = mapped_column(JSON)
   findings: Mapped[list] = mapped_column(JSON)
-  created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(timezone.utc))
+  created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
