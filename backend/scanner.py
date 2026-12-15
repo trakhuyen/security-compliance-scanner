@@ -28,6 +28,8 @@ def scan(config: dict) -> dict:
   return {
     "score": round(passed / evaluated * 100) if evaluated > 0 else None,
     "coverage": f"{len(RULES)- len(unknowns)}/{len(RULES)}",
+    "rules_evaluated": len(RULES) - len(unknowns),
+    "rules_total": len(RULES),
     "findings": findings,
     "unknowns": unknowns
   }
