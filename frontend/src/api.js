@@ -40,3 +40,13 @@ export async function createScan(config) {
   }
   return data;
 }
+
+export async function getScan(scanId) {
+  const response = await fetch(`${API_BASE_URL}/scan/${scanId}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch scan");
+  }
+
+  return response.json();
+}

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { getScans, createScan } from "./api";
+import { getScans, createScan, getScan } from "./api";
 
 function App() {
   const [scans, setScans] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [selectedScan, setSelectedScan] = useState(null);
   const [config, setConfig] = useState(JSON.stringify(
     {
     "ssh_root_login": false,
@@ -52,6 +53,20 @@ function App() {
       setLoading(false);
     }
   };
+  
+  const fetchScanDetails = async (scanId) => {
+    try {
+      setLoading(true);
+      setError("");
+      const scanDetails = await getScan(scanId);
+      setSelectedScan(scanDetails);
+      console.log(JSON.stringify(scanDetails, null, 2));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <>
@@ -75,7 +90,7 @@ function App() {
       <ul>
         {scans.map((scan) => (
           <li key={scan.id}>
-            ID: {scan.id}, Created At: {scan.created_at}
+            ID: {scan.id}, Created At: {scan.created_at} | <button onClick={() => fetchScanDetails(scan.id)}>View Details</button>
           </li>
         ))}
       </ul>
