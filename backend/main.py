@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from models import HostConfig
 from scanner import scan
@@ -6,6 +7,15 @@ from database import SessionLocal, Base, engine
 from db_models import Scan
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+      "http://localhost:5173",
+      "http://127.0.0.1:5173"
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
+)
 Base.metadata.create_all(bind=engine)
 
 def get_db():
