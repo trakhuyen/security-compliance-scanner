@@ -68,6 +68,29 @@ function App() {
     }
   }
 
+  const findings = selectedScan.findings ?? [];
+
+  const passedCount = selectedScan.rules_evaluated - selectedScan.findings.length;
+
+
+  const severityCounts = findings.reduce(
+    (counts, finding) => {
+      counts[finding.severity] =
+        (counts[finding.severity] || 0) + 1;
+
+      return counts;
+    },
+    {
+      HIGH: 5,
+      MEDIUM: 3,
+      LOW: 1,
+    }
+  );
+
+  const incompleteCoverage =
+    selectedScan.rules_evaluated <
+    selectedScan.rules_total;
+
   return (
     <>
       <textarea
